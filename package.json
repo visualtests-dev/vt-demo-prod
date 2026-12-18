@@ -1,0 +1,20 @@
+{
+  "name": "visualtests-production-demo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.2",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "build:ladle": "ladle build --outDir artifacts/ladle-build",
+    "build:storybook": "storybook build --output-dir artifacts/storybook-build"
+  },
+  "devDependencies": {
+    "@ladle/react": "5.1.1",
+    "@storybook/react-vite": "11.0.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "storybook": "11.0.7"
+  }
+}
