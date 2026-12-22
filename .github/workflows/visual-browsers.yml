@@ -1,0 +1,86 @@
+name: Production browser capture
+
+on:
+  push:
+    branches: [main, codex/cross-browser-canary]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser to capture
+        type: choice
+        default: all
+        options: [all, chrome, edge, firefox, safari]
+      platform:
+        description: Runner platform (recommended uses Linux for Playwright and macOS for Safari)
+        type: choice
+        default: recommended
+        options: [recommended, all, linux, macos, windows]
+      upload:
+        description: Upload from the default branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Select browsers and runners
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: matrix
+        env:
+          BROWSER: ${{ inputs.browser || 'all' }}
+          PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          matrix="$(node browser-tests/matrix.mjs "$BROWSER" "$PLATFORM")"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+  capture:
+    needs: plan
+    name: ${{ matrix.title }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      UPLOAD_ENABLED: >-
+        ${{ github.actor != 'dependabot[bot]' &&
+        ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+        (github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'codex/cross-browser-canary')) ||
+        (github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && inputs.upload)) }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 201
+          persist-credentials: false
+      - uses: ./.github/actions/browser-capture
+        id: visual
+        with:
+          browser: ${{ matrix.browser }}
+          platform: ${{ matrix.platform }}
+          upload: ${{ env.UPLOAD_ENABLED }}
+      - name: Verify the production build
+        if: env.UPLOAD_ENABLED == 'true'
+        shell: bash
+        env:
+          STATUS: ${{ steps.visual.outputs.status }}
+          BUILD_URL: ${{ steps.visual.outputs.build-url }}
+          BUILD_ID: ${{ steps.visual.outputs.build-id }}
+        run: |
+          test -n "$BUILD_ID"
+          test -n "$BUILD_URL"
+          case "$STATUS" in
+            accepted|passed|changes_requested) ;;
+            *) echo "::error::Unexpected Visualtests status: $STATUS"; exit 1 ;;
+          esac
