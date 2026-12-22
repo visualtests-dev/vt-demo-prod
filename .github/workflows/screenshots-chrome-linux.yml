@@ -3,7 +3,7 @@ name: Screenshots · Chrome on Linux
 on:
   workflow_dispatch:
   push:
-    branches: [main, codex/cross-browser-canary]
+    branches: [main]
   pull_request:
     branches: [main]
 
