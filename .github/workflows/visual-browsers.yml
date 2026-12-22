@@ -2,7 +2,7 @@ name: Production browser capture
 
 on:
   push:
-    branches: [main, codex/cross-browser-canary]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
       UPLOAD_ENABLED: >-
         ${{ github.actor != 'dependabot[bot]' &&
         ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-        (github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'codex/cross-browser-canary')) ||
+        (github.event_name == 'push' && github.ref_name == 'main') ||
         (github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && inputs.upload)) }}
     strategy:
       fail-fast: false
