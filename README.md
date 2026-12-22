@@ -9,9 +9,9 @@ Each suite should show one changed badge and one unchanged badge.
 
 ## Browser and operating system canary
 
-[Production browser capture](.github/workflows/visual-browsers.yml) captures the same pricing
-page with Chrome, Edge, and Firefox on Linux, macOS, and Windows, plus native Safari on macOS.
-Each pair uploads through GitHub OIDC into a separate Visualtests suite. The run summary links
-to the PNG and the corresponding build. Manual runs default to previews.
+Choose a **Screenshots** workflow in Actions to run a single browser and OS pair.
+The canary covers Chrome, Edge, and Firefox on Linux, macOS, and Windows, plus native Safari
+on macOS. Each workflow captures the same pricing page, uploads through GitHub OIDC into
+a separate Visualtests suite, and links to the capture files and review.
 
-The capture scripts and matrix originate in the [Visualtests examples](https://github.com/visualtests-dev/examples).
+The workflows and capture scripts originate in the [Visualtests examples](https://github.com/visualtests-dev/examples).
