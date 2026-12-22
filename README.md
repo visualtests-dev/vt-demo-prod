@@ -12,6 +12,6 @@ Each suite should show one changed badge and one unchanged badge.
 Choose a **Screenshots** workflow in Actions to run a single browser and OS pair.
 The canary covers Chrome, Edge, and Firefox on Linux, macOS, and Windows, plus native Safari
 on macOS. Each workflow captures the same pricing page, uploads through GitHub OIDC into
-a separate Visualtests suite, and links to the capture files and review.
+a separate Visualtests suite, and links to the review.
 
 The workflows and capture scripts originate in the [Visualtests examples](https://github.com/visualtests-dev/examples).
