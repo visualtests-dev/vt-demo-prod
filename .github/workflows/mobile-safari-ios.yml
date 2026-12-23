@@ -38,7 +38,7 @@ jobs:
         run: sudo /usr/bin/safaridriver --enable
       - name: Boot an iPhone simulator
         id: phone
-        uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9804a52f80e # v6
+        uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9806b24a52f80e # v6
         with:
           model: iPhone 17
           os_version: "26.5"
