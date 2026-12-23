@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
+import { renderScreen, screens } from "../fixtures/mobile-suite.mjs";
 
 const android = process.env.MOBILE_BROWSER === "android";
 const appUrl = process.env.VISUAL_BASE_URL;
@@ -9,7 +9,7 @@ let fixtureServer;
 
 export const config = {
   runner: "local",
-  specs: ["./pricing.spec.mjs"],
+  specs: ["./suite.spec.mjs"],
   maxInstances: 1,
   ...(android ? { hostname: "127.0.0.1", port: 4723 } : {}),
   baseUrl: appUrl ?? `http://${android ? "10.0.2.2" : "127.0.0.1"}:${fixturePort}`,
@@ -33,16 +33,20 @@ export const config = {
     : [],
   framework: "mocha",
   reporters: ["spec"],
-  mochaOpts: { timeout: android ? 30_000 : 90_000 },
+  mochaOpts: { timeout: 120_000 },
   waitforTimeout: 10_000,
   connectionRetryCount: 0,
   logLevel: android ? "warn" : "info",
 
-  // The example supplies one static page. Set VISUAL_BASE_URL to test your running app.
   async onPrepare() {
     if (appUrl) return;
-    const html = await readFile(new URL("../fixtures/plan.html", import.meta.url));
-    fixtureServer = createServer((_request, response) => {
+    const pages = new Map(screens.map((screen) => [`/suite/${screen.id}`, renderScreen(screen)]));
+    fixtureServer = createServer((request, response) => {
+      const html = pages.get(request.url);
+      if (!html) {
+        response.writeHead(404).end();
+        return;
+      }
       response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       response.end(html);
     });
