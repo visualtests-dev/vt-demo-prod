@@ -2,7 +2,7 @@ name: Screenshots · Safari on iOS · larger suite
 
 on:
   push:
-    branches: [codex/mobile-safari-suite-retry]
+    branches: [codex/mobile-safari-suite-static]
   pull_request:
     branches: [main]
 

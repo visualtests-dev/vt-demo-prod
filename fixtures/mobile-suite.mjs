@@ -65,12 +65,12 @@ export const screens = [
   },
 ];
 
-export function renderScreen(screen) {
+export function renderScreen(screen, theme, expanded) {
   const rows = screen.rows
     .map(([label, value]) => `<li><span>${label}</span><strong>${value}</strong></li>`)
     .join("");
   return `<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="${theme}" data-details="${expanded ? "expanded" : "collapsed"}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${screen.title} · Northstar</title>
@@ -83,7 +83,7 @@ export function renderScreen(screen) {
   body { margin: 0; background: var(--page); color: var(--text); }
   header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px;
     border-bottom: 1px solid var(--line); background: var(--card); }
-  button { padding: 7px 12px; color: var(--accent); background: var(--card);
+  .toggle { text-decoration: none; padding: 7px 12px; color: var(--accent); background: var(--card);
     border: 1px solid var(--line); border-radius: 6px; font: inherit; }
   main { max-width: 36rem; margin: auto; padding: 24px 20px; }
   h1 { margin: 0 0 4px; font-size: 2rem; }
@@ -96,27 +96,21 @@ export function renderScreen(screen) {
     border-radius: 14px; padding: 16px; }
   .summary { display: inline-block; color: var(--accent); background: var(--badge);
     padding: 6px 10px; border-radius: 8px; font-weight: 650; }
-  summary { color: var(--accent); font-weight: 650; padding: 5px 0; }
-  details p { margin-top: 8px; line-height: 1.45; }
+  .detail-label { color: var(--accent); font-weight: 650; padding: 5px 0; }
+  #details-content { margin-top: 8px; line-height: 1.45; }
 </style>
 <body>
-  <header><strong>Northstar</strong><button type="button" id="theme">Dark mode</button></header>
+  <header><strong>Northstar</strong><a class="toggle" href="?theme=${theme === "light" ? "dark" : "light"}&amp;expanded=${expanded}">${theme === "light" ? "Dark" : "Light"} mode</a></header>
   <main>
     <h1>${screen.title}</h1>
     <p>${screen.subtitle}</p>
     <article>
       <p class="summary">${screen.summary}</p>
       <ul>${rows}</ul>
-      <details><summary>Details</summary><p id="details-content">${screen.details}</p></details>
+      <a class="detail-label" href="?theme=${theme}&amp;expanded=${!expanded}">Details</a>
+      ${expanded ? `<p id="details-content">${screen.details}</p>` : ""}
     </article>
   </main>
-  <script>
-    document.querySelector('#theme').addEventListener('click', ({ currentTarget }) => {
-      const dark = document.documentElement.dataset.theme === 'dark';
-      document.documentElement.dataset.theme = dark ? 'light' : 'dark';
-      currentTarget.textContent = dark ? 'Dark mode' : 'Light mode';
-    });
-  </script>
 </body>
 </html>`;
 }

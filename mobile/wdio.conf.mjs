@@ -37,19 +37,21 @@ export const config = {
   specFileRetries: 1,
   waitforTimeout: 10_000,
   connectionRetryCount: 0,
-  logLevel: android ? "warn" : "info",
+  logLevel: "warn",
 
   async onPrepare() {
     if (appUrl) return;
-    const pages = new Map(screens.map((screen) => [`/suite/${screen.id}`, renderScreen(screen)]));
+    const pages = new Map(screens.map((screen) => [`/suite/${screen.id}`, screen]));
     fixtureServer = createServer((request, response) => {
-      const html = pages.get(request.url);
-      if (!html) {
+      const url = new URL(request.url, "http://localhost");
+      const screen = pages.get(url.pathname);
+      const theme = url.searchParams.get("theme");
+      if (!screen || (theme !== "light" && theme !== "dark")) {
         response.writeHead(404).end();
         return;
       }
       response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      response.end(html);
+      response.end(renderScreen(screen, theme, url.searchParams.get("expanded") === "true"));
     });
     fixtureServer.listen(fixturePort, "127.0.0.1");
     await once(fixtureServer, "listening");
