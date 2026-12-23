@@ -2,7 +2,7 @@ name: Screenshots · Safari on iOS
 
 on:
   push:
-    branches: [codex/mobile-browser-ios-intel]
+    branches: [codex/mobile-browser-ios-native]
   pull_request:
     branches: [main]
 

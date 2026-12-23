@@ -11,8 +11,7 @@ export const config = {
   runner: "local",
   specs: ["./pricing.spec.mjs"],
   maxInstances: 1,
-  hostname: "127.0.0.1",
-  port: 4723,
+  ...(android ? { hostname: "127.0.0.1", port: 4723 } : {}),
   baseUrl: appUrl ?? `http://${android ? "10.0.2.2" : "127.0.0.1"}:${fixturePort}`,
   capabilities: [
     android
@@ -22,28 +21,22 @@ export const config = {
           "appium:automationName": "UiAutomator2",
         }
       : {
-          platformName: "iOS",
+          platformName: "ios",
           browserName: "Safari",
-          "appium:automationName": "Safari",
+          "wdio:enforceWebDriverClassic": true,
           "safari:useSimulator": true,
           "safari:deviceUDID": process.env.IOS_SIMULATOR_UDID,
         },
   ],
-  services: [
-    ["appium", {
-      ...(android ? {} : { appiumStartTimeout: 120_000 }),
-      args: {
-        address: "127.0.0.1",
-        ...(android ? { allowInsecure: "uiautomator2:chromedriver_autodownload" } : { useDrivers: "safari" }),
-      },
-    }],
-  ],
+  services: android
+    ? [["appium", { args: { address: "127.0.0.1", allowInsecure: "uiautomator2:chromedriver_autodownload" } }]]
+    : [],
   framework: "mocha",
   reporters: ["spec"],
-  mochaOpts: { timeout: 30_000 },
+  mochaOpts: { timeout: android ? 30_000 : 90_000 },
   waitforTimeout: 10_000,
   connectionRetryCount: 0,
-  logLevel: "warn",
+  logLevel: android ? "warn" : "info",
 
   // The example supplies one static page. Set VISUAL_BASE_URL to test your running app.
   async onPrepare() {
