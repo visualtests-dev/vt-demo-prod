@@ -1,0 +1,55 @@
+name: Screenshots · Safari on iOS
+
+on:
+  push:
+    branches: [codex/mobile-browser-canary]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 201
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: mobile/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: mobile/pnpm-lock.yaml
+      - name: Install mobile test dependencies
+        run: pnpm --dir mobile install --frozen-lockfile
+      - name: Enable Safari WebDriver
+        run: sudo /usr/bin/safaridriver --enable
+      - name: Boot an iPhone simulator
+        id: phone
+        uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9804a52f80e # v6
+        with:
+          model: iPhone 17
+          os_version: "26.5"
+          wait_for_boot: true
+      # Build and start your app here. Set VISUAL_BASE_URL to its URL as seen by the simulator.
+      - name: Capture with Safari on iOS
+        env:
+          IOS_SIMULATOR_UDID: ${{ steps.phone.outputs.udid }}
+        run: pnpm --dir mobile run capture:ios
+      - name: Upload to Visualtests
+        uses: visualtests-dev/action@3e32074ef986767651bac0789869b2861161d347
+        with:
+          suite: pages-safari-ios
+          path: artifacts/mobile
