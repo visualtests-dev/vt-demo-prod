@@ -2,7 +2,7 @@ name: Screenshots · Chrome on Android
 
 on:
   push:
-    branches: [codex/mobile-browser-canary]
+    branches: [codex/mobile-browser-android-readiness]
   pull_request:
     branches: [main]
 
