@@ -1,4 +1,5 @@
-import { mkdir, readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import { $, browser, expect } from "@wdio/globals";
 import { screens } from "../fixtures/mobile-suite.mjs";
 
@@ -7,6 +8,7 @@ const themes = ["light", "dark"];
 const disclosures = [false, true];
 
 before(async () => {
+  console.log("Safari session ready");
   await mkdir(output, { recursive: true });
 });
 
@@ -27,7 +29,15 @@ for (const screen of screens) {
 }
 
 after(async () => {
-  if ((await readdir(output)).length !== screens.length * themes.length * disclosures.length) {
+  const files = (await readdir(output)).sort();
+  if (files.length !== screens.length * themes.length * disclosures.length) {
     throw new Error("The suite did not save all four screenshots for every screen");
   }
+
+  const manifest = createHash("sha256");
+  for (const filename of files) {
+    const image = await readFile(`${output}/${filename}`);
+    manifest.update(`${filename} ${createHash("sha256").update(image).digest("hex")}\n`);
+  }
+  console.log(`Safari captured ${files.length} images. Manifest SHA-256: ${manifest.digest("hex")}`);
 });

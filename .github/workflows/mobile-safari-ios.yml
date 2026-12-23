@@ -1,20 +1,15 @@
-name: Screenshots · Safari on iOS · larger suite
+name: Safari simulator startup comparison
 
 on:
   push:
-    branches: [codex/mobile-safari-suite-static]
-  pull_request:
-    branches: [main]
+    branches: [codex/mobile-safari-boot-intel, codex/mobile-safari-boot-arm]
 
 permissions:
   contents: read
 
 jobs:
   capture:
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: macos-26-intel
+    runs-on: ${{ github.ref_name == 'codex/mobile-safari-boot-arm' && 'macos-26' || 'macos-26-intel' }}
     timeout-minutes: 40
     permissions:
       contents: read
@@ -24,6 +19,14 @@ jobs:
         with:
           fetch-depth: 201
           persist-credentials: false
+      - name: Start an iPhone simulator
+        id: phone
+        uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9806b24a52f80e # v6
+        with:
+          model: iPhone 17
+          os_version: "26.5"
+          erase_before_boot: false
+          wait_for_boot: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: mobile/package.json
@@ -36,14 +39,13 @@ jobs:
         run: pnpm --dir mobile install --frozen-lockfile
       - name: Enable Safari WebDriver
         run: sudo /usr/bin/safaridriver --enable
-      - name: Boot an iPhone simulator
-        id: phone
-        uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9806b24a52f80e # v6
-        with:
-          model: iPhone 17
-          os_version: "26.5"
-          wait_for_boot: true
-          settle_timeout_seconds: "90"
+      - name: Wait for iOS to finish booting
+        env:
+          IOS_SIMULATOR_UDID: ${{ steps.phone.outputs.udid }}
+        run: |
+          uname -m
+          xcodebuild -version
+          perl -e 'alarm shift; exec @ARGV' 360 xcrun simctl bootstatus "$IOS_SIMULATOR_UDID" -b
       # Build and start your app here. Set VISUAL_BASE_URL to its URL as seen by the simulator.
       - name: Capture with Safari on iOS
         env:
@@ -52,5 +54,5 @@ jobs:
       - name: Upload to Visualtests
         uses: visualtests-dev/action@3e32074ef986767651bac0789869b2861161d347
         with:
-          suite: pages-safari-ios-large
+          suite: ${{ github.ref_name == 'codex/mobile-safari-boot-arm' && 'pages-safari-ios-boot-arm' || 'pages-safari-ios-boot-intel' }}
           path: artifacts/mobile-suite

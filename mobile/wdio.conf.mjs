@@ -39,6 +39,10 @@ export const config = {
   connectionRetryCount: 0,
   logLevel: "warn",
 
+  beforeSession() {
+    console.log("Safari session starting");
+  },
+
   async onPrepare() {
     if (appUrl) return;
     const pages = new Map(screens.map((screen) => [`/suite/${screen.id}`, screen]));
