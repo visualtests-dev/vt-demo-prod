@@ -2,7 +2,7 @@ name: Screenshots · Safari on iOS · larger suite
 
 on:
   push:
-    branches: [codex/mobile-safari-suite-retry]
+    branches: [codex/mobile-safari-suite-ios18]
   pull_request:
     branches: [main]
 
@@ -14,8 +14,8 @@ jobs:
     if: >-
       github.actor != 'dependabot[bot]' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: macos-26-intel
-    timeout-minutes: 40
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -40,8 +40,8 @@ jobs:
         id: phone
         uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9806b24a52f80e # v6
         with:
-          model: iPhone 17
-          os_version: "26.5"
+          model: iPhone 16
+          os_version: "18.5"
           wait_for_boot: true
           settle_timeout_seconds: "90"
       # Build and start your app here. Set VISUAL_BASE_URL to its URL as seen by the simulator.
@@ -52,5 +52,5 @@ jobs:
       - name: Upload to Visualtests
         uses: visualtests-dev/action@3e32074ef986767651bac0789869b2861161d347
         with:
-          suite: pages-safari-ios-large
+          suite: pages-safari-ios18-large
           path: artifacts/mobile-suite
