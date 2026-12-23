@@ -2,7 +2,7 @@ name: Screenshots · Safari on iOS
 
 on:
   push:
-    branches: [codex/mobile-browser-ios-intel]
+    branches: [codex/mobile-browser-ios-macos15]
   pull_request:
     branches: [main]
 
@@ -14,7 +14,7 @@ jobs:
     if: >-
       github.actor != 'dependabot[bot]' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: macos-26-intel
+    runs-on: macos-15-intel
     timeout-minutes: 20
     permissions:
       contents: read
@@ -34,6 +34,8 @@ jobs:
           cache-dependency-path: mobile/pnpm-lock.yaml
       - name: Install mobile test dependencies
         run: pnpm --dir mobile install --frozen-lockfile
+      - name: Select Xcode for the iOS runtime
+        run: sudo xcode-select --switch /Applications/Xcode_26.3.app
       - name: Enable Safari WebDriver
         run: sudo /usr/bin/safaridriver --enable
       - name: Boot an iPhone simulator
@@ -41,7 +43,7 @@ jobs:
         uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9806b24a52f80e # v6
         with:
           model: iPhone 17
-          os_version: "26.5"
+          os_version: "26.2"
           wait_for_boot: true
       # Build and start your app here. Set VISUAL_BASE_URL to its URL as seen by the simulator.
       - name: Capture with Safari on iOS
