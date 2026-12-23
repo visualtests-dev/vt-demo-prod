@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 
 const android = process.env.MOBILE_BROWSER === "android";
+const iosDriverPort = Number(process.env.IOS_WEBDRIVER_PORT);
 const appUrl = process.env.VISUAL_BASE_URL;
 const fixturePort = 4173;
 let fixtureServer;
@@ -11,7 +12,8 @@ export const config = {
   runner: "local",
   specs: ["./pricing.spec.mjs"],
   maxInstances: 1,
-  ...(android ? { hostname: "127.0.0.1", port: 4723 } : {}),
+  hostname: "127.0.0.1",
+  port: android ? 4723 : iosDriverPort,
   baseUrl: appUrl ?? `http://${android ? "10.0.2.2" : "127.0.0.1"}:${fixturePort}`,
   capabilities: [
     android

@@ -2,7 +2,7 @@ name: Screenshots · Safari on iOS
 
 on:
   push:
-    branches: [codex/mobile-browser-ios-native]
+    branches: [codex/mobile-browser-ios-native-ready]
   pull_request:
     branches: [main]
 
@@ -47,7 +47,17 @@ jobs:
       - name: Capture with Safari on iOS
         env:
           IOS_SIMULATOR_UDID: ${{ steps.phone.outputs.udid }}
-        run: pnpm --dir mobile run capture:ios
+          IOS_WEBDRIVER_PORT: '4723'
+        run: |
+          /usr/bin/safaridriver --port "$IOS_WEBDRIVER_PORT" > "$RUNNER_TEMP/safaridriver.log" 2>&1 &
+          driver_pid=$!
+          trap 'kill "$driver_pid" 2>/dev/null || true' EXIT
+          if ! curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors \
+            --retry-max-time 65 --max-time 4 "http://127.0.0.1:$IOS_WEBDRIVER_PORT/status" | jq -e '.value.ready'; then
+            cat "$RUNNER_TEMP/safaridriver.log"
+            exit 1
+          fi
+          pnpm --dir mobile run capture:ios
       - name: Upload to Visualtests
         uses: visualtests-dev/action@3e32074ef986767651bac0789869b2861161d347
         with:
