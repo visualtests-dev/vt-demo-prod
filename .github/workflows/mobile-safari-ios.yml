@@ -2,7 +2,7 @@ name: Screenshots · Safari on iOS
 
 on:
   push:
-    branches: [codex/mobile-browser-ios-intel]
+    branches: [codex/mobile-browser-ios-prelaunch]
   pull_request:
     branches: [main]
 
@@ -47,7 +47,9 @@ jobs:
       - name: Capture with Safari on iOS
         env:
           IOS_SIMULATOR_UDID: ${{ steps.phone.outputs.udid }}
-        run: pnpm --dir mobile run capture:ios
+        run: |
+          xcrun simctl launch "$IOS_SIMULATOR_UDID" com.apple.mobilesafari
+          pnpm --dir mobile run capture:ios
       - name: Upload to Visualtests
         uses: visualtests-dev/action@3e32074ef986767651bac0789869b2861161d347
         with:
