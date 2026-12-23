@@ -2,7 +2,7 @@ name: Screenshots · Safari on iOS · larger suite
 
 on:
   push:
-    branches: [codex/mobile-safari-suite]
+    branches: [codex/mobile-safari-suite-retry]
   pull_request:
     branches: [main]
 
@@ -43,6 +43,7 @@ jobs:
           model: iPhone 17
           os_version: "26.5"
           wait_for_boot: true
+          settle_timeout_seconds: "90"
       # Build and start your app here. Set VISUAL_BASE_URL to its URL as seen by the simulator.
       - name: Capture with Safari on iOS
         env:

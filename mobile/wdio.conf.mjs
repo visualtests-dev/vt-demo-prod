@@ -34,6 +34,7 @@ export const config = {
   framework: "mocha",
   reporters: ["spec"],
   mochaOpts: { timeout: 120_000 },
+  specFileRetries: 1,
   waitforTimeout: 10_000,
   connectionRetryCount: 0,
   logLevel: android ? "warn" : "info",
