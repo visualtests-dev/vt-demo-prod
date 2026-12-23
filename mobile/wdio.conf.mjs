@@ -31,9 +31,10 @@ export const config = {
   ],
   services: [
     ["appium", {
+      ...(android ? {} : { appiumStartTimeout: 120_000 }),
       args: {
         address: "127.0.0.1",
-        ...(android ? { allowInsecure: "uiautomator2:chromedriver_autodownload" } : {}),
+        ...(android ? { allowInsecure: "uiautomator2:chromedriver_autodownload" } : { useDrivers: "safari" }),
       },
     }],
   ],
