@@ -18,6 +18,7 @@ export const config = {
       platformName: "Android",
       browserName: "Chrome",
       "appium:automationName": "UiAutomator2",
+      "wdio:enforceWebDriverClassic": true,
     },
   ],
   services: [
