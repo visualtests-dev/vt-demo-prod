@@ -19,17 +19,5 @@
       <p><strong>$24</strong> per month</p>
       <a href="mailto:team@example.com">Contact us</a>
     </article>
-    <script>
-      const heading = document.querySelector('#plan');
-      const price = document.querySelector('strong');
-      const loadedHeading = heading.textContent;
-      const loadedPrice = price.textContent;
-      heading.textContent = 'Loading…';
-      price.textContent = '';
-      setTimeout(() => {
-        price.textContent = loadedPrice;
-        heading.textContent = loadedHeading;
-      }, 2000);
-    </script>
   </body>
 </html>
