@@ -42,13 +42,13 @@ jobs:
       - name: Capture and upload Ladle
         if: matrix.format == 'ladle'
         id: ladle
-        uses: visualtests-dev/action/ladle@3e32074ef986767651bac0789869b2861161d347
+        uses: visualtests-dev/action/capture-and-upload-ladle@74d9c819e4829794d039831c029f6bab8b793665
         with:
           build-dir: artifacts/ladle-build
       - name: Capture and upload Storybook
         if: matrix.format == 'storybook'
         id: storybook
-        uses: visualtests-dev/action/storybook@3e32074ef986767651bac0789869b2861161d347
+        uses: visualtests-dev/action/capture-and-upload-storybook@74d9c819e4829794d039831c029f6bab8b793665
         with:
           build-dir: artifacts/storybook-build
       - name: Verify the review
